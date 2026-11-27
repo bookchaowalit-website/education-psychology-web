@@ -8,24 +8,26 @@ Last reviewed: 2026-11-28 · commit `efcf846`
 
 ```mermaid
 flowchart TD
-  PUSH["push or PR to main"] --> CI["GitHub Actions: shared ci-node + shared security scan"]
-  PUSH -.->|"no Git link on the Vercel project, per PRODUCT.md"| LAG["live site lags main until a manual Vercel CLI deploy"]
-  LAG --> PAGE["GET / : PsychologyView, theme = all"]
+  PR["push or PR to main"] --> CI["GitHub Actions: shared ci-node + shared security scan"]
+  MAIN["merge or push to main"] -.->|"PRODUCT.md 2026-10-23: no Git link, deploy by Vercel CLI only; current state [ต้องยืนยัน]"| PROD["production may lag main until a manual Vercel CLI deploy"]
+  USER["visitor request"] --> PAGE["GET / : PsychologyView, theme = all"]
   PAGE --> LOAD["after mount: useStoredState reads psychology-saved-prompts-v1 and psychology-notes-v1, parseSaved and parseNotes validate"]
   LOAD -->|"missing, corrupt or storage blocked"| INIT["keep empty defaults, page still works"]
+  LOAD -->|"valid saved prompts found"| MARGIN
   PAGE --> THEME["visitor picks a theme chip: conceptsForTheme"]
   THEME --> CARDS["each concept card: definition, everyday example, reflection prompt"]
   CARDS --> SAVE["Save this prompt: toggleSaved"]
   SAVE --> MARGIN["Your margin lists saved prompts, each with a note textarea (max 1000 chars, clipNote, blank removed)"]
   MARGIN --> PERSIST["effect writes JSON to localStorage, errors swallowed"]
-  MARGIN --> REMOVE["Remove: toggleSaved off"]
+  MARGIN --> REMOVE["Remove: toggleSaved off, only the saved-prompt list changes; the note text stays in localStorage and returns if the prompt is saved again"]
+  MARGIN --> CLEAR["clearing the note textarea deletes that note"]
   PAGE -.->|"runtime error, only if NEXT_PUBLIC_SENTRY_DSN set"| SENTRY["Sentry, errors only, scrubEvent strips request, user, query strings"]
   PAGE --> SEO["robots.ts and sitemap.ts built from lib/site.ts, NEXT_PUBLIC_SITE_URL validated"]
 ```
 
 Sources: `app/page.tsx`, `components/psychology-view.tsx`, `lib/concepts.ts`, `lib/use-stored-state.ts`, `lib/site.ts`, `lib/sentry.ts`, `next.config.ts`, `PRODUCT.md`
 
-ข้อเท็จจริงจากโค้ด: ไม่มี network call ของตัวเอง ข้อมูลโน้ตไม่ออกจากเครื่อง. หน้าแสดงทุกแนวคิดในธีมที่เลือกเป็นการ์ดพร้อมกัน; `nextConcept` ("Turn the page") มีใน `lib/concepts.ts` แต่ `components/psychology-view.tsx` ไม่เรียก ต่างจาก PRODUCT.md และ `docs/UPGRADE-PLAN.md` ที่เล่าถึง index และปุ่ม "Turn the page". [ต้องยืนยัน] สถานะ deploy ปัจจุบัน (PRODUCT.md บันทึกเมื่อ 2026-10-23).
+ข้อเท็จจริงจากโค้ด: ไม่มี network call ของตัวเอง ข้อมูลโน้ตไม่ออกจากเครื่อง (ข้อยกเว้นเดียวคือรายงานข้อผิดพลาดไป Sentry เมื่อกำหนด DSN, ตัด request/user/query string ตาม `scrubEvent`). หน้าแสดงทุกแนวคิดในธีมที่เลือกเป็นการ์ดพร้อมกัน; `nextConcept` ("Turn the page") มีใน `lib/concepts.ts` แต่ `components/psychology-view.tsx` ไม่เรียก ต่างจาก PRODUCT.md และ `docs/UPGRADE-PLAN.md` ที่เล่าถึง index และปุ่ม "Turn the page". [ต้องยืนยัน] สถานะ deploy ปัจจุบัน (PRODUCT.md บันทึกเมื่อ 2026-10-23).
 
 ## To-Be (docs/UPGRADE-PLAN.md §Backlog และ PRODUCT.md §Live URL)
 
