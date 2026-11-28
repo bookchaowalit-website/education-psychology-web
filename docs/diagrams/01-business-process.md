@@ -9,7 +9,7 @@ Last reviewed: 2026-11-28 · commit `efcf846`
 ```mermaid
 flowchart TD
   PR["push or PR to main"] --> CI["GitHub Actions: shared ci-node + shared security scan"]
-  MAIN["merge or push to main"] -.->|"PRODUCT.md 2026-10-23: no Git link, deploy by Vercel CLI only; current state [ต้องยืนยัน]"| PROD["production may lag main until a manual Vercel CLI deploy"]
+  MAIN["merge or push to main"] -->|"Vercel Git link, verified 2026-11-28 (separate from ci.yml, not gated by it)"| PROD["production = efcf846 via Vercel Git; main is ahead only by docs/ commits"]
   USER["visitor request"] --> PAGE["GET / : PsychologyView, theme = all"]
   PAGE --> LOAD["after mount: useStoredState reads psychology-saved-prompts-v1 and psychology-notes-v1, parseSaved and parseNotes validate"]
   LOAD -->|"missing, corrupt or storage blocked"| INIT["keep empty defaults, page still works"]
@@ -27,7 +27,7 @@ flowchart TD
 
 Sources: `app/page.tsx`, `components/psychology-view.tsx`, `lib/concepts.ts`, `lib/use-stored-state.ts`, `lib/site.ts`, `lib/sentry.ts`, `next.config.ts`, `PRODUCT.md`
 
-ข้อเท็จจริงจากโค้ด: ไม่มี network call ของตัวเอง ข้อมูลโน้ตไม่ออกจากเครื่อง (ข้อยกเว้นเดียวคือรายงานข้อผิดพลาดไป Sentry เมื่อกำหนด DSN, ตัด request/user/query string ตาม `scrubEvent`). หน้าแสดงทุกแนวคิดในธีมที่เลือกเป็นการ์ดพร้อมกัน; `nextConcept` ("Turn the page") มีใน `lib/concepts.ts` แต่ `components/psychology-view.tsx` ไม่เรียก ต่างจาก PRODUCT.md และ `docs/UPGRADE-PLAN.md` ที่เล่าถึง index และปุ่ม "Turn the page". [ต้องยืนยัน] สถานะ deploy ปัจจุบัน (PRODUCT.md บันทึกเมื่อ 2026-10-23).
+ข้อเท็จจริงจากโค้ด: ไม่มี network call ของตัวเอง ข้อมูลโน้ตไม่ออกจากเครื่อง (ข้อยกเว้นเดียวคือรายงานข้อผิดพลาดไป Sentry เมื่อกำหนด DSN, ตัด request/user/query string ตาม `scrubEvent`). หน้าแสดงทุกแนวคิดในธีมที่เลือกเป็นการ์ดพร้อมกัน; `nextConcept` ("Turn the page") มีใน `lib/concepts.ts` แต่ `components/psychology-view.tsx` ไม่เรียก ต่างจาก PRODUCT.md และ `docs/UPGRADE-PLAN.md` ที่เล่าถึง index และปุ่ม "Turn the page". production = efcf846 ผ่าน Vercel Git (ตรวจ 2026-11-28); main HEAD 64605db นำหน้าเฉพาะ commit ใน docs/.
 
 ## To-Be (docs/UPGRADE-PLAN.md §Backlog และ PRODUCT.md §Live URL)
 
@@ -52,7 +52,7 @@ Sources: `docs/UPGRADE-PLAN.md`, `PRODUCT.md`
 | G1 | 5 แนวคิด ไม่มีบรรทัดแหล่งอ้างอิง → เพิ่มแนวคิดพร้อม source / further-reading ต่อรายการ (P1) | todo | claude | `docs/UPGRADE-PLAN.md` §Backlog |
 | G2 | footer ไม่มีลิงก์ช่วยเหลือยามวิกฤต → เพิ่ม pointer ไปบริการท้องถิ่น (P2) | todo | claude | `docs/UPGRADE-PLAN.md` §Backlog |
 | G3 | ไม่มี browser smoke test (มีแต่ Vitest) → Playwright smoke: theme, concept, save (P2) | todo | claude | `docs/UPGRADE-PLAN.md` §Backlog; `tests/` มีเฉพาะ Vitest |
-| G4 | Vercel ไม่มี Git link, deploy ด้วย CLI → push to `main` deploy เอง | decide | owner | `PRODUCT.md` §Live URL and deploy state (owner action D9) |
+| G4 | Vercel ไม่มี Git link, deploy ด้วย CLI → push to `main` deploy เอง | done | owner | `PRODUCT.md` §Live URL and deploy state (owner action D9); Vercel API 2026-11-28: project `bookchaowalit-psychology-frontend` Git link → `bookchaowalit-website/education-psychology-web`, production branch `main` |
 | G5 | เอกสารบอกว่ามี index และ "Turn the page" แต่โค้ดแสดงทุกการ์ดและไม่เรียก `nextConcept` → แก้เอกสารให้ตรงโค้ด | todo | claude | `components/psychology-view.tsx`; `lib/concepts.ts` `nextConcept` |
 
 ## Open questions
