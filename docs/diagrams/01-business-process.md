@@ -57,4 +57,4 @@ Sources: `docs/UPGRADE-PLAN.md`, `PRODUCT.md`
 
 ## Open questions
 
-- production ตาม `main` อยู่หรือไม่ (PRODUCT.md บันทึก deploy ล่าสุด 2026-10-08)
+- ไม่มีคำถามค้างเรื่อง deploy: production = efcf846 via Vercel Git; main HEAD 64605db is ahead only by docs/ commits (ตรวจกับ Vercel API 2026-11-28)
