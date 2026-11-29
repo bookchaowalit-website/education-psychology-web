@@ -30,10 +30,7 @@ Someone who wants one small idea to reflect on, and a portfolio visitor looking 
 ## Live URL and deploy state
 
 - Live: https://psychology.bookchaowalit.com (HTTP 200 on 2026-10-23).
-- The Vercel project `bookchaowalit-psychology-frontend` is deployed by CLI only and has no Git link, so a push to
-  `main` does not deploy. The last production deploy is 2026-10-08 (CLI, commit ae4e149): the CVE patch deploy did not
-  run because Vercel's free plan hit its 100-deployments/day limit on 2026-10-23. The coordinator deploys the latest
-  green `main` after the quota resets; connecting Vercel Git to this repository is owner action D9.
+- The Vercel project `bookchaowalit-psychology-frontend` is Git-linked to this repository (production branch `main`), so a push to `main` starts a production deploy (production updates once the build succeeds) (verified 2026-11-28 via the Vercel API). Production was at commit efcf846 (deployed via Vercel Git; main HEAD 64605db was ahead only by `docs/` commits) on that date.
 - `NEXT_PUBLIC_SENTRY_DSN` is set on the Vercel project (Sentry project `education-psychology-web`, org
   `personal-yu0`); it takes effect on the next deploy.
 

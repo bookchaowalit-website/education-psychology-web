@@ -4,7 +4,7 @@ A quiet reading room of five short psychology concept notes (definition, everyda
 five themes. Save a prompt to "Your margin" and write a private note under it; both stay in this browser's
 `localStorage`. Educational information only: not diagnosis, treatment or crisis support.
 
-Live: https://psychology.bookchaowalit.com (deployed by Vercel CLI; it can lag `main`, see `PRODUCT.md`).
+Live: https://psychology.bookchaowalit.com (Vercel Git deploy: a push to `main` starts a deploy; see `PRODUCT.md`).
 
 ## What it does
 
